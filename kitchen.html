@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شاشة المطعم</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#16181d;color:#eee}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#222;position:sticky;top:0}
+h1{font-size:18px;margin:0}.pill{background:#e65100;border-radius:12px;padding:3px 10px;font-size:13px}
+#cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding:12px}
+.col h2{font-size:15px;margin:4px 0 8px;color:#ffb300}.o{background:#262a33;border-radius:12px;padding:12px;margin-bottom:10px;border-right:5px solid #888}
+.o.new{border-color:#e53935;animation:bl 1s infinite alternate}@keyframes bl{to{background:#3a2a2a}}.o.preparing{border-color:#ffb300}.o.ready{border-color:#43a047}
+.o b.id{font-size:18px}.it{font-size:14px;padding:2px 0}.m{font-size:12px;color:#aaa;margin:4px 0}
+.bt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bt button,.bt a{flex:1;padding:10px;border:0;border-radius:9px;font-family:inherit;font-weight:bold;font-size:14px;text-align:center;text-decoration:none;color:#fff;background:#3b82f6}
+.bt .g{background:#25a244}.bt .r{background:#555}.bt .wa{background:#25d366}
+#lock{position:fixed;inset:0;background:#16181d;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;z-index:9}
+#lock input{padding:12px;font-size:20px;text-align:center;border-radius:10px;border:0;width:200px}#lock button{padding:12px 30px;border:0;border-radius:10px;background:#e65100;color:#fff;font-size:16px}</style></head><body>
+<div id="lock"><h2>شاشة الطلبات 🧆</h2><input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري"><button onclick="login()">دخول</button><div id="le" style="color:#f66"></div></div>
+<header><h1>🧆 طعمية محشية: الطلبات</h1><div><span class="pill" id="cnt">0 جديد</span> <button onclick="snd=!snd;this.textContent=snd?'🔔':'🔕'" style="background:none;border:0;font-size:18px">🔔</button></div></header>
+<div id="cols"><div class="col" id="c-new"><h2>جديد</h2></div><div class="col" id="c-preparing"><h2>بيتحضر</h2></div><div class="col" id="c-ready"><h2>جاهز</h2></div></div>
+<script>
+let pin=sessionStorage.getItem("pin")||"",snd=true,known=null,ctx;
+const H=()=>({"x-pin":pin});
+async function login(){pin=document.getElementById("pin").value;sessionStorage.setItem("pin",pin);try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}load()}
+function beep(){if(!snd||!ctx)return;[0,.25,.5].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.2;o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.15)})}
+async function setS(id,s){await fetch("api/orders/"+id,{method:"PATCH",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({status:s})});load()}
+function card(o){const t=new Date(o.created).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+const nx={new:["preparing","ابدأ التحضير","g"],preparing:["ready","جاهز","g"],ready:["done","تم التسليم","g"]}[o.status];
+const wa="https://wa.me/2"+o.phone.replace(/\D/g,"").replace(/^2/,"")+"?text="+encodeURIComponent("أهلاً "+o.name+"، طلبك #"+o.id+" من طعمية محشية اتأكد.");
+return `<div class="o ${o.status}"><b class="id">#${o.id}</b> · ${t} · ${o.type=="delivery"?"🛵 توصيل":"🏪 استلام"}
+${o.items.map(c=>`<div class="it">${c.q} × ${c.n}</div>`).join("")}
+<div class="m"><b>${o.total} جنيه</b> · ${o.name} · ${o.phone}${o.address?"<br>📍 "+o.address:""}${o.note?"<br>📝 "+o.note:""}</div>
+<div class="bt">${nx?`<button class="${nx[2]}" onclick="setS('${o.id}','${nx[0]}')">${nx[1]}</button>`:""}<a class="wa" href="${wa}" target="_blank">واتساب العميل</a>${o.status=="new"?`<button class="r" onclick="setS('${o.id}','rejected')">رفض</button>`:""}</div></div>`}
+async function load(){const r=await fetch("api/orders",{headers:H()});if(r.status==401){document.getElementById("le").textContent=pin?"رقم سري غلط":"";document.getElementById("lock").style.display="flex";return}
+document.getElementById("lock").style.display="none";const L=await r.json();
+const ids=new Set(L.map(o=>o.id));if(known&&L.some(o=>o.status=="new"&&!known.has(o.id)))beep();known=ids;
+for(const s of["new","preparing","ready"]){document.getElementById("c-"+s).innerHTML="<h2>"+{new:"جديد",preparing:"بيتحضر",ready:"جاهز"}[s]+"</h2>"+L.filter(o=>o.status==s).map(card).join("")}
+document.getElementById("cnt").textContent=L.filter(o=>o.status=="new").length+" جديد"}
+if(pin)load();setInterval(()=>pin&&load(),4000);
+</script></body></html>
