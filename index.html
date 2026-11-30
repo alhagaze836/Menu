@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b71c1c"><title>مطعم طعمية محشية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:#fbf4e6;color:#2b1d12;padding-bottom:90px}
+header{background:linear-gradient(135deg,#b71c1c,#e65100);color:#fff;padding:18px 16px 12px;text-align:center}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;font-size:13px;opacity:.95}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.acts a{background:#ffd54f;color:#3e2200;text-decoration:none;font-weight:bold;padding:8px 14px;border-radius:20px;font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 2px 6px #0002;padding:8px}
+#q{width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:22px;font-size:15px;font-family:inherit}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+#tabs button{flex:none;border:0;background:#f1e3c8;color:#5a3a12;padding:7px 14px;border-radius:18px;font-size:14px;font-family:inherit}
+#tabs button.on{background:#b71c1c;color:#fff}
+section{padding:6px 12px}section h2{font-size:18px;margin:14px 0 4px;color:#b71c1c;border-right:5px solid #ffb300;padding-right:8px}
+.note{font-size:12.5px;color:#6d4c2a;margin:0 0 6px}
+.sub{font-size:13px;font-weight:bold;color:#e65100;margin:10px 0 2px}
+.item{display:flex;align-items:center;background:#fff;border-radius:12px;padding:9px 12px;margin:6px 0;box-shadow:0 1px 3px #0001}
+.item .n{flex:1;font-size:14.5px;line-height:1.4}.item .p{font-weight:bold;color:#b71c1c;margin:0 8px;white-space:nowrap}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:30px;height:30px;border-radius:50%;border:0;background:#b71c1c;color:#fff;font-size:18px;line-height:1}
+.ctl button.m{background:#e0d2b8;color:#444}.ctl span{min-width:16px;text-align:center;font-weight:bold}
+footer{text-align:center;font-size:12px;color:#7a5a38;padding:16px}
+#cart{position:fixed;bottom:0;left:0;right:0;background:#2b1d12;color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-between;z-index:9}
+#cart button{background:#25d366;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:bold;font-size:14px;font-family:inherit}
+#sheet{position:fixed;inset:0;background:#000a;display:none;z-index:20;align-items:flex-end}
+#sheet .b{background:#fff;width:100%;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+#sheet h3{margin:0 0 8px}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+#sheet textarea{width:100%;margin-top:10px;border:1px solid #ddd;border-radius:10px;padding:8px;font-family:inherit}
+.sb{display:flex;gap:8px;margin-top:10px}.sb button{flex:1;padding:11px;border:0;border-radius:12px;font-size:15px;font-family:inherit;font-weight:bold}
+#sheet input:not([type=radio]){width:100%;margin-top:8px;padding:10px;border:1px solid #ddd;border-radius:10px;font-family:inherit;font-size:15px}
+.seg{display:flex;gap:14px;margin-top:10px;font-size:14px}
+#track{position:fixed;inset:0;background:#fbf4e6;z-index:30;display:none;overflow:auto;padding:20px;text-align:center}
+#track .st{display:flex;justify-content:space-between;margin:22px 0;font-size:12px}
+#track .st div{flex:1;padding:8px 2px;border-bottom:4px solid #ddd;color:#999}#track .st div.on{border-color:#25a244;color:#1b6b30;font-weight:bold}
+#track .card{background:#fff;border-radius:14px;padding:14px;text-align:right;margin-top:12px}
+</style></head><body>
+<header><h1>🧆 مطعم طعمية محشية</h1><p>فول وفلافل · طعم أصيل وجودة كل يوم</p>
+<div class="acts"><a href="tel:01114247279">📞 اتصل 01114247279</a><a href="https://www.google.com/maps/search/?api=1&query=أرمنت+البوابورات" target="_blank">📍 الموقع</a></div></header>
+<div class="bar"><input id="q" placeholder="🔍 ابحث في المنيو..."><div id="tabs"></div></div>
+<main id="main"></main>
+<footer>أرمنت - البوابورات، أمام بوابة المنشر<br>الأسعار بالجنيه المصري · الطعم حكاية طعم ❤</footer>
+<div id="cart"><div id="ct"></div><button onclick="openSheet()">عرض الطلب</button></div>
+<div id="sheet"><div class="b"><h3>🛒 طلبك</h3><div id="lines"></div><div class="row"><b>الإجمالي</b><b id="tot"></b></div>
+<input id="nm" placeholder="الاسم" autocomplete="name"><input id="ph" type="tel" inputmode="tel" placeholder="رقم الموبايل" autocomplete="tel">
+<div class="seg"><label><input type="radio" name="ty" value="delivery" checked> توصيل</label><label><input type="radio" name="ty" value="pickup"> استلام من المطعم</label></div>
+<textarea id="addr" rows="2" placeholder="العنوان بالتفصيل (للتوصيل)"></textarea><textarea id="note" rows="1" placeholder="ملاحظات (اختياري)"></textarea>
+<div id="err" style="color:#b71c1c;font-size:13px;margin-top:6px"></div>
+<div class="sb"><button id="sbtn" style="background:#e65100;color:#fff" onclick="send()">تأكيد الطلب</button><button style="background:#eee" onclick="closeSheet()">رجوع</button></div>
+<div class="sb"><button style="background:#fff;color:#b71c1c;border:1px solid #b71c1c" onclick="clearCart()">مسح الطلب</button></div></div></div>
+<div id="track"><h2 id="tt">تم استلام طلبك ✅</h2><a id="wab" href="#" target="_blank" rel="noopener" style="display:none;background:#25d366;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;padding:14px;border-radius:14px;margin:8px 0;text-align:center">📲 ابعت الطلب على واتساب المطعم</a><div id="wan" style="display:none;font-size:13px;color:#b71c1c;margin-bottom:8px">مهم: اضغط الزر وبعدها اضغط إرسال في واتساب عشان الطلب يوصل المطعم.</div><div>رقم الطلب <b id="tid"></b></div>
+<div class="st" id="stl"><div data-s="new">وصل المطعم</div><div data-s="preparing">بيتحضر</div><div data-s="ready">جاهز</div><div data-s="done">تم التسليم</div></div>
+<div class="card" id="tsum"></div><p style="font-size:13px;color:#6d4c2a">الصفحة بتتحدث لوحدها. للاستفسار: <a href="tel:01114247279">01114247279</a></p>
+<div class="sb"><button style="background:#eee" onclick="newOrder()">طلب جديد</button></div></div>
+<script>
+const M=[
+{id:"sand1",t:"السندوتشات",g:[
+["طعمية",[["طعمية سادة",10],["طعمية محشية إسكندراني",10],["طعمية كفتة",10],["طعمية عين تكتوت (بالبيض المسلوق)",15],["طعمية موزريلا",15],["طعمية كيري",10],["طعمية بالبسطرمة",15],["طعمية شيدر",15],["طعمية جبنه رومي",15]]],
+["فول",[["فول بالزيت الحلو",10],["فول بالزيت الحار",15],["فول بالزبدة",15],["فول بالسمنة البلدي",15],["فول بزيت الزيتون",10],["فول بالبيض",10]]],
+["بطاطس",[["بطاطس صوابع",10],["بطاطس بانيه",10],["بطاطس جمبري",10],["بطاطس شيبسي",10],["بطاطس مهروسة",10]]],
+["بيض وأخرى",[["بيض",10],["بيض أومليت",10],["بيض أومليت خضار",10],["بيض أومليت باسطرمة",15],["شكشوكة",10],["عجة فرنسي",10],["مسقعة",10],["بابا غنوج",10],["جبنة فريش",10],["طحينة",10],["مربي",10]]]]},
+{id:"orders",t:"الطلبات",n:"يقدم مع كل طلب: عيش + مخلل أو سلطة بلدي + طعمية سادة",g:[["",[["طلب فول بالزيت الحلو",30],["طلب فول بالزيت الحار",30],["طلب فول بالسمنة البلدي",40],["طلب فول بالزبدة",40],["طلب فول بزيت الزيتون",40]]]]},
+{id:"extras",t:"الإضافات",g:[["",[["طبق بطاطس صوابع",10],["طبق بطاطس بانيه",10],["طبق بطاطس جمبري",10],["طبق بطاطس شيبسي",10],["طبق بطاطس مهروسة",10],["طبق بيض",10],["طبق طعمية سادة",10],["طبق طعمية محشية",10],["طبق طعمية كفتة",10],["طبق عجة",10],["طبق شكشوكة",10],["طبق بيض أومليت",10],["طبق بيض أومليت خضار",15],["طبق جبنة قريش",10],["طبق مخلل",5],["طبق بتنجان مخلل",10],["طبق سلطة طحينة",5],["طبق سلطة بلدي",5]]]]},
+{id:"discs",t:"الأقراص",g:[["",[["قرص طعمية إسكندراني",5],["قرص طعمية كيري",10],["قرص طعمية شيدر",10],["قرص طعمية جبنة رومي",10],["قرص طعمية بالبسطرمة",10],["قرص طعمية موزريلا",10]]]]},
+{id:"grill",t:"المشويات",n:"فراخ على الفحم شيش أو شبك",g:[["",[["ربع فراخ + أرز + خضار + سلطة + طحينة + عيش",80],["ربع فراخ + سلطة + طحينة + عيش",70],["ربع كفتة + أرز + خضار + سلطة + طحينة + عيش",170],["ربع كفتة + سلطة + طحينة + عيش",160],["طلب كبدة عيش وسلطة وطحينة",60]]]]},
+{id:"sand2",t:"قسم السندوتشات",g:[["",[["حواوشي فحم",30],["حواوشي جريل",25],["حواوشي موزريلا",35],["حواوشي سوري",30],["حواوشي سوري موزريلا",40],["كبدة",15],["سجق",15],["كفتة",15],["كفتة فحم",30],["برجر ساده",20],["برجر جبن",25],["بانيه",15],["استربس",20]]]]},
+{id:"tagen",t:"الطواجن",g:[["",[["طاجن لحمة بلدي",100],["طاجن سجق",75],["طاجن كفتة",75]]]]},
+{id:"crepe",t:"الكريبات",g:[
+["كريبات الحلو",[["كريب نوتيلا",50],["كريب أوريو",60],["كريب ميكس شيكولاتة",60],["كريب نوتيلا موز",70]]],
+["كريبات الجبن",[["كريب ميكس جبن",80],["كريب رومي",60],["كريب شيدر",60],["كريب كيري",60]]],
+["كريبات الفراخ",[["كريب بانيه",70],["كريب فاهيتا فراخ",70],["كريب شاورما فراخ",70],["كريب زنجر",75],["كريب استريس",65],["كريب سوبر كرانشي",90]]],
+["كريبات اللحوم",[["كريب كبدة",70],["كريب كفتة",70],["كريب سجق",70],["كريب سوسيس",70],["كريب استريس",70],["كريب برجر",70],["كريب ميكس لحوم",100],["كريب بسطرمة",60],["كريب بطاطس",60]]]]}];
+let cart=JSON.parse(localStorage.getItem("cart2")||"{}"),flt="all",qs="";
+const $=s=>document.querySelector(s);
+function key(a,b){return a+"|"+b}
+function render(){let h="";
+for(const s of M){if(flt!="all"&&flt!=s.id)continue;let sh="";
+for(const [gn,its] of s.g){let ih="";
+for(const [n,p] of its){if(qs&&!n.includes(qs))continue;const k=s.id+"|"+n,c=cart[k]?cart[k].q:0;
+ih+=`<div class="item"><div class="n">${n}</div><div class="p">${p} جنيه</div><div class="ctl">${c?`<button class="m" onclick="chg('${k}',-1,${p})">−</button><span>${c}</span>`:""}<button onclick="chg('${k}',1,${p})">+</button></div></div>`}
+if(ih)sh+=(gn?`<div class="sub">${gn}</div>`:"")+ih}
+if(sh)h+=`<section><h2>${s.t}</h2>${s.n?`<p class="note">${s.n}</p>`:""}${sh}</section>`}
+$("#main").innerHTML=h||'<p style="text-align:center;padding:30px">لا نتائج</p>';upd()}
+function chg(k,d,p){const n=k.split("|")[1];const c=(cart[k]?cart[k].q:0)+d;if(c<=0)delete cart[k];else cart[k]={n,p,q:c};save();render()}
+function save(){localStorage.setItem("cart2",JSON.stringify(cart))}
+function totals(){let q=0,t=0;for(const k in cart){q+=cart[k].q;t+=cart[k].q*cart[k].p}return[q,t]}
+function upd(){const[q,t]=totals();$("#cart").style.display=q?"flex":"none";$("#ct").textContent=`${q} صنف · ${t} جنيه`}
+function openSheet(){let h="";for(const k in cart){const c=cart[k];h+=`<div class="row"><span>${c.q} × ${c.n}</span><span>${c.q*c.p}</span></div>`}
+$("#lines").innerHTML=h;$("#tot").textContent=totals()[1]+" جنيه";$("#sheet").style.display="flex"}
+function closeSheet(){$("#sheet").style.display="none"}
+function clearCart(){cart={};save();closeSheet();render()}
+function lines(){return Object.values(cart).map(c=>({n:c.n,p:c.p,q:c.q}))}
+async function send(){const nm=$("#nm").value.trim(),ph=$("#ph").value.trim(),ty=document.querySelector('input[name=ty]:checked').value,ad=$("#addr").value.trim();
+if(!nm||!/^[0-9+\s]{8,15}$/.test(ph)){$("#err").textContent="اكتب الاسم ورقم موبايل صحيح";return}
+if(ty=="delivery"&&!ad){$("#err").textContent="اكتب العنوان للتوصيل";return}
+$("#err").textContent="";$("#sbtn").disabled=true;
+const o={name:nm,phone:ph,type:ty,address:ad,note:$("#note").value.trim(),items:lines()};
+try{const r=await fetch("api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
+if(!r.ok)throw 0;const d=await r.json();localStorage.setItem("lastOrder",d.id);const wl=waLink(o,d.id);localStorage.setItem("lastWA",wl);cart={};save();closeSheet();render();showTrack(d.id);location.href=wl}
+catch(e){$("#err").innerHTML='تعذر الإرسال. <a href="'+waLink(o)+'">ابعت الطلب على واتساب</a>'}
+$("#sbtn").disabled=false}
+function waLink(o,id){let m="طلب جديد"+(id?" رقم #"+id:"")+" من مطعم طعمية محشية:\n";o.items.forEach(c=>m+=`- ${c.q} × ${c.n} = ${c.q*c.p}\n`);m+=`الإجمالي: ${o.items.reduce((a,c)=>a+c.q*c.p,0)} جنيه\n${o.name} ${o.phone}\n${o.type=="delivery"?"توصيل: "+o.address:"استلام من المطعم"}`+(o.note?`\nملاحظات: ${o.note}`:"");return "https://wa.me/201114247279?text="+encodeURIComponent(m)}
+let pollT;const LBL={new:"تم استلام طلبك ✅",preparing:"طلبك بيتحضر 🔥",ready:"طلبك جاهز 🛵",done:"تم التسليم، بالهنا 🧆",rejected:"المطعم مش قادر يستلم الطلب، اتصل بيهم"};
+async function showTrack(id){$("#track").style.display="block";const wl=localStorage.getItem("lastWA");if(wl){$("#wab").href=wl;$("#wab").style.display="block";$("#wan").style.display="block"}$("#tid").textContent="#"+id;
+async function p(){try{const d=await (await fetch("api/orders/"+id)).json();$("#tt").textContent=LBL[d.status]||"";
+const ord=["new","preparing","ready","done"],i=ord.indexOf(d.status);document.querySelectorAll("#stl div").forEach((e,j)=>e.classList.toggle("on",j<=i));
+$("#tsum").innerHTML=d.items.map(c=>`<div class="row"><span>${c.q} × ${c.n}</span><span>${c.q*c.p}</span></div>`).join("")+`<div class="row"><b>الإجمالي</b><b>${d.total} جنيه</b></div>`}catch(e){}}
+p();clearInterval(pollT);pollT=setInterval(p,5000)}
+function newOrder(){localStorage.removeItem("lastWA");clearInterval(pollT);$("#track").style.display="none";localStorage.removeItem("lastOrder")}
+if(localStorage.getItem("lastOrder"))showTrack(localStorage.getItem("lastOrder"));
+let th=`<button class="on" data-i="all">الكل</button>`+M.map(s=>`<button data-i="${s.id}">${s.t}</button>`).join("");
+$("#tabs").innerHTML=th;
+$("#tabs").onclick=e=>{if(e.target.dataset.i){flt=e.target.dataset.i;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b==e.target));render();scrollTo(0,0)}};
+$("#q").oninput=e=>{qs=e.target.value.trim();render()};
+render();
+</script></body></html>
